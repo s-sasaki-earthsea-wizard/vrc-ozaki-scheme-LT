@@ -507,7 +507,7 @@ Note:
 「ビット単位で一致」は results/ の vs_exact_sampled から。Ozaki は N = 2000〜16000 のすべてで、要素ごとの相対誤差の中央値が 0 (256 要素の半分以上が一致)、最大が 2.19e-16〜2.22e-16 (2^-52 以下なので、ずれは最後の 1 ビット)。
 同じ指標で、CPU (NumPy と Eigen) は中央値 5.2e-16〜7.3e-16 (約 5〜7u)、最大 3.3e-14〜2.8e-13。GPU FP64 は中央値 1.4e-15〜3.2e-15、最大 1.3e-13〜8.4e-13。
 普通の FP64 は、足し算のたびに丸めが入る。
-GPU FP64 が CPU より大きい理由は調べていない (足し合わせの順序の違いなど)。聞かれたら「未確認」と答える。
+GPU FP64 が CPU より大きいのは、足し算の順番の違いとみられる (推定)。聞かれたら Appendix「GPU FP64 の誤差が CPU より大きいのはなぜ?」を見せる。
 
 ---
 
@@ -785,6 +785,33 @@ Note:
 cuSOLVER は 2026-11-22 に 13.5 版を確認 (手元は 13.4.2 同梱の 12.3.4)。
 HGX のページは 2026-11-22 に再確認 (FP64 は B300 10 / B200 296 TFLOPS のまま。INT8 の行も確認)。
 URL: docs.nvidia.com/cuda/cublas/ 、docs.nvidia.com/cuda/cusolver/ 、docs.nvidia.com/cuda/cuest/gemm_emulation.html 、docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html 、nvidia.com/en-us/data-center/hgx/
+
+---
+
+### GPU FP64 の誤差が CPU より大きいのはなぜ?
+
+<div class="results-box dense nowrap-table">
+<table>
+<tr><th>測った誤差</th><th>φ = 0.5</th><th>φ = 4</th><th>足し方をまねた計算</th><th>φ = 0.5</th><th>φ = 4</th></tr>
+<tr><td>GPU FP64</td><td>1.9 u</td><td>86 u</td><td>1 つずつ順に足す</td><td>2.2 u</td><td>86 u</td></tr>
+<tr><td>CPU NumPy</td><td>0.30 u</td><td>27 u</td><td>256 個ずつ小計する</td><td>0.30 u</td><td>27 u</td></tr>
+<tr><td>CPU Eigen</td><td>0.35 u</td><td>25 u</td><td>320 個ずつ小計する</td><td>0.38 u</td><td>25 u</td></tr>
+</table>
+</div>
+
+<div class="simple-box dense">
+
+* **足し算の順番の違い**とみられる。和が大きくなるほど、次の足し算の丸めも大きい
+* CPU のライブラリは短く区切って小計するので、丸めが積み重なりにくい
+* Ozaki は整数で足すので、丸めが**積み重ならない** (0.05 u と 1.8 u)
+
+</div>
+
+Note:
+N = 8000、256 要素の最大値。左半分は results-phi/ の vs_exact_sampled (2026-10-06)、右半分は results-phi/error_growth.json (2026-12-10、make error-growth)。
+推定であることに注意。cuBLAS の中身は見ていない。φ = 4 では 3 つとも実測と小数点以下 2 桁まで一致する (85.90 / 26.92 / 25.28u)。φ = 2 では GPU FP64 は一致 (38.35u)、CPU は少しずれる (NumPy 6.61、Eigen 6.92 に対して 5.85u)。まねた計算は FMA を使っていないので、完全には一致しない。
+256 は OpenBLAS 0.3.29 の Haswell 用の DGEMM_DEFAULT_Q (param.h)、320 は Eigen 3.4 のスレッド並列時の k の上限 (GeneralBlockPanelKernel.h)。
+φ が大きいと誤差が増えるのも、同じ仕組み。少数の大きな項で和が早く大きくなり、残りの足し算の丸めが積み重なる。小さい順に足すと φ = 4 でも 1.9u に収まる。桁落ちはむしろ減っている。
 
 ---
 
