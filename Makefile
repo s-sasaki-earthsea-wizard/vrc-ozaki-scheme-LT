@@ -7,7 +7,7 @@ export HOST_GID := $(shell id -g)
 SLIDES_PORT ?= 8000
 SLIDES_BIND ?= 127.0.0.1
 
-.PHONY: help build env-check quick bench dgemm pde phi-sweep profile cpu-quick cpu-bench cpu-phi-sweep fortran-quick fortran-bench cusolver-quick cusolver-bench adi-quick adi-bench analyze slides pdf fonts clean-cache
+.PHONY: help build env-check quick bench dgemm pde phi-sweep profile cpu-quick cpu-bench cpu-phi-sweep error-growth fortran-quick fortran-bench cusolver-quick cusolver-bench adi-quick adi-bench analyze slides pdf fonts clean-cache
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ cpu-bench: ## CPU baselines: C++/Eigen + NumPy, DGEMM + PDE, threads 6/14/16 (->
 
 cpu-phi-sweep: ## CPU DGEMM over phi = 0..4 with the given THREADS (-> results-phi/)
 	RESULTS_DIR=results-phi SKIP_PDE=1 THREADS="$${THREADS:-6}" DGEMM_ARGS="--sizes 2000 4000 8000 --phi 0 0.5 1 2 4" ./run_cpu_benchmarks.sh
+
+error-growth: ## Reproduce the FP64 DGEMM error by imitating the summation order (-> results-phi/error_growth.json)
+	docker compose run --rm -T -e BENCH_CONDITION=error-growth cpu python src/check_error_growth.py
 
 fortran-quick: ## Smoke test of the Fortran drop-in (OpenBLAS vs NVBLAS native/emu) (-> results-quick/fortran/)
 	QUICK=1 ./run_fortran_benchmarks.sh

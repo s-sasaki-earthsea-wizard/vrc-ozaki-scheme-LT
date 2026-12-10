@@ -1,0 +1,109 @@
+{
+  "benchmark": "error_growth",
+  "numpy": "2.2.6",
+  "config": {
+    "n": 8000,
+    "phi": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "seed": 20261006,
+    "samples": 256,
+    "results_dir": "results-phi"
+  },
+  "results": [
+    {
+      "n": 8000,
+      "phi": 0.0,
+      "max_scaled_err_in_u": {
+        "sequential": 1.8659282597626017,
+        "blocks_256": 0.253638464920294,
+        "blocks_320": 0.25915924606181007,
+        "ascending": 1.0786786688498344
+      },
+      "median_abs_c_over_scale": 0.010118460793815653,
+      "median_effective_terms": 4499.736131097585,
+      "measured_max_scaled_err_in_u": {
+        "cuda13-native": 2.0589553211173532,
+        "cpu-numpy": 0.25736941513966916,
+        "cpu-eigen": 0.25915924606181007,
+        "cuda13-emu": 0.06349100578607654
+      }
+    },
+    {
+      "n": 8000,
+      "phi": 0.5,
+      "max_scaled_err_in_u": {
+        "sequential": 2.242975219150947,
+        "blocks_256": 0.30128953198170894,
+        "blocks_320": 0.3784333283687598,
+        "ascending": 0.7918066656504457
+      },
+      "median_abs_c_over_scale": 0.012584214880521579,
+      "median_effective_terms": 2741.535769000627,
+      "measured_max_scaled_err_in_u": {
+        "cuda13-native": 1.943911856597487,
+        "cpu-numpy": 0.29762614093136874,
+        "cpu-eigen": 0.3546465279325836,
+        "cuda13-emu": 0.05199370699372786
+      }
+    },
+    {
+      "n": 8000,
+      "phi": 1.0,
+      "max_scaled_err_in_u": {
+        "sequential": 4.635652323608377,
+        "blocks_256": 1.0002600124062793,
+        "blocks_320": 0.9081179937480297,
+        "ascending": 0.997339288839785
+      },
+      "median_abs_c_over_scale": 0.026697629733804875,
+      "median_effective_terms": 705.142915149585,
+      "measured_max_scaled_err_in_u": {
+        "cuda13-native": 5.006504509497047,
+        "cpu-numpy": 1.1624818762412252,
+        "cpu-eigen": 0.9807933887460853,
+        "cuda13-emu": 0.18231200936946415
+      }
+    },
+    {
+      "n": 8000,
+      "phi": 2.0,
+      "max_scaled_err_in_u": {
+        "sequential": 38.35414671953903,
+        "blocks_256": 5.850442015980921,
+        "blocks_320": 5.850442015980921,
+        "ascending": 1.1989978033166284
+      },
+      "median_abs_c_over_scale": 0.1612423465772933,
+      "median_effective_terms": 37.52703405935756,
+      "measured_max_scaled_err_in_u": {
+        "cuda13-native": 38.35414671953902,
+        "cpu-numpy": 6.614590262665891,
+        "cpu-eigen": 6.92425067678662,
+        "cuda13-emu": 1.2447864115483191
+      }
+    },
+    {
+      "n": 8000,
+      "phi": 4.0,
+      "max_scaled_err_in_u": {
+        "sequential": 85.9047263919228,
+        "blocks_256": 26.91508795990171,
+        "blocks_320": 25.283870507786457,
+        "ascending": 1.8738877898633168
+      },
+      "median_abs_c_over_scale": 0.6112893161774537,
+      "median_effective_terms": 3.318951408924508,
+      "measured_max_scaled_err_in_u": {
+        "cuda13-native": 85.90472639192282,
+        "cpu-numpy": 26.91508795990171,
+        "cpu-eigen": 25.283870507786457,
+        "cuda13-emu": 1.800551635232401
+      }
+    }
+  ]
+}

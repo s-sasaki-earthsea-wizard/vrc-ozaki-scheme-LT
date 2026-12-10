@@ -139,6 +139,9 @@ SIZES="512 2048 8000" PHIS="0.5 4" ./profile_kernels.sh   # -> results/nsys/kern
 入力の指数レンジ φ を変えた DGEMM 比較は `make phi-sweep` (`results-phi/`)。
 φ=0 は一様乱数 `U(-0.5, 0.5)`、φ=4 では要素の大きさが `exp(±4σ)` 程度に広がる。
 
+GPU FP64 の誤差が CPU より大きいのは、足し算の順番の違いとみられる。
+`make error-growth` は、1 つずつ順に足す計算と、256 / 320 個ずつ小計する計算 (OpenBLAS / Eigen のブロック長) の誤差を、実測と並べて `results-phi/error_growth.json` に書く。
+
 ### Fortran の既存バイナリ + NVBLAS (drop-in)
 
 「既存の Fortran コードを書き換えずに Ozaki の恩恵を受けられるか」を確かめる追加実験 (`make fortran-bench`、
@@ -277,6 +280,7 @@ make profile      # nsys で実行カーネルを確認 (results/nsys/)
 make cpu-quick    # C++/Eigen + NumPy の CPU ベースラインを小サイズで動作確認 (results-quick/)
 make cpu-bench    # CPU ベースライン本番 (results/)。DGEMM + PDE、スレッド 6/14/16
 make cpu-phi-sweep  # CPU の φ 掃引 (results-phi/)。THREADS=14 のようにスレッド数を指定
+make error-growth   # 足し算の順番をまねて、FP64 の DGEMM の誤差を再現 (results-phi/error_growth.json)
 make fortran-quick  # Fortran + NVBLAS の drop-in を小サイズで動作確認 (results-quick/fortran/)
 make fortran-bench  # Fortran + NVBLAS の drop-in 本番 (results-fortran/)。先に make build が必要
 make cusolver-quick # cuSOLVER の math mode と cuBLAS Level-3 の実験を小サイズで動作確認 (results-quick/cusolver/)
@@ -328,6 +332,7 @@ results/
 └── report.md         # 表と図をまとめたレポート
 
 results-phi/          # φ 掃引 (図に dgemm_phi_tflops.png / dgemm_phi_error.png が加わる)
+└── error_growth.json # 足し算の順番をまねた計算の誤差と、実測の比較 (make error-growth)
 
 results-fortran/
 ├── dgemm.txt         # Fortran drop-in の RESULT 行 (条件・タイルごと) と nsys の判定 (NSYS 行)
@@ -369,6 +374,7 @@ NumPy の参照解は `cache/` にキャッシュされ、全条件で同じも�
 ├── src/
 │   ├── common.py              # 環境情報の収集、CUDA event タイマー
 │   ├── benchmark_dgemm.py     # DGEMM ベンチマーク
+│   ├── check_error_growth.py  # 足し算の順番をまねて、FP64 の誤差を再現する (CPU のみ)
 │   ├── benchmark_pde.py       # 2D 熱方程式ベンチマーク (ADI-GEMM / FTCS ステンシル)
 │   ├── analyze_results.py     # 集計、PNG 出力、Markdown レポート生成
 │   ├── profile_dgemm.py       # nsys 用の DGEMM ドライバ (NVTX 範囲付き)
